@@ -62,7 +62,7 @@ def main() -> None:
         loopbacks = [
             AudioDevice(
                 index=2,
-                name="Headphones (Zoom Audio) [Loopback]",
+                name="Headphones (Realtek USB Audio) [Loopback]",
                 is_loopback=True,
                 is_default=True,
                 sample_rate=48000,

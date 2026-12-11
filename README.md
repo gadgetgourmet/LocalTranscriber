@@ -1,6 +1,6 @@
 # LocalTranscriber
 
-**100% local, private Windows desktop app** for capturing bidirectional Zoom meeting audio (your microphone + Zoom speaker loopback) and transcribing it locally with `faster-whisper` and multi-speaker diarization.
+**100% local, private Windows desktop app** for capturing any Windows audio — **Zoom, Google Meet, Microsoft Teams, Discord, YouTube videos, podcasts, or your microphone** — and transcribing it locally with `faster-whisper` and multi-speaker diarization.
 
 No audio ever leaves your computer.
 
@@ -21,9 +21,11 @@ Grab the latest Windows 10/11 (64-bit) installer from the **Releases** tab on Gi
 ## Quick Start
 
 1. Launch **LocalTranscriber** from the Start Menu (or run `launch.vbs` / `run.bat` from source).
-2. Select your **Microphone (You)** and **Speaker / Zoom Audio (Remote)** output device.
-   - Make sure **Speaker / Zoom Audio** matches the playback device selected inside Zoom's Audio Settings (*Speaker*). Headphones give the cleanest separation between `You` and `Remote`.
-3. Click **Test Audio** and speak or play audio in Zoom to verify both VU meters respond.
+2. Select your **Microphone (You)** and **System / Meeting Audio (Remote)** output device.
+   - **Calls (Zoom, Meet, Teams, Discord):** Keep both checked, and ensure **System / Meeting Audio** matches the speaker/headphone output your call app uses. Headphones give the cleanest separation between `You` and `Remote`.
+   - **YouTube, podcasts, or videos:** Uncheck **Microphone (You)** so it transcribes only the playback audio.
+   - **Solo voice notes:** Uncheck **System / Meeting Audio (Remote)** to transcribe only your microphone.
+3. Click **Test Audio** and speak or play audio to verify the VU meters respond.
 4. Choose your **Model** and **Language** (selecting your spoken language explicitly instead of `Auto-detect` improves accuracy and reduces background-noise hallucinations).
 5. Enter an optional meeting title and click **Start Recording**.
 
@@ -33,7 +35,7 @@ Grab the latest Windows 10/11 (64-bit) installer from the **Releases** tab on Gi
 
 - **Bidirectional WASAPI Capture**: Simultaneous microphone + speaker loopback capture with a silence watchdog so remote segments flush promptly even when Windows pauses loopback callbacks during silence.
 - **GPU & CPU Whisper Support**: Runs `faster-whisper` (`large-v3-turbo`, `large-v3`, `distil-large-v3`, `medium`, `small`, `base`, `tiny`) on NVIDIA CUDA (`float16`) with automatic fallback to CPU (`int8`).
-- **Multi-Speaker Remote Diarization**: Separates remote Zoom participants into `Remote 1`, `Remote 2`, etc. using local CPU `sherpa-onnx` speaker embeddings (`wespeaker_en_voxceleb_resnet34_LM.onnx`, ~25 MB downloaded once on first use), plus **Rename Speakers** to assign real names across the transcript and exports.
+- **Multi-Speaker Remote Diarization**: Separates distinct voices on **System / Meeting Audio** into `Remote 1`, `Remote 2`, etc. using local CPU `sherpa-onnx` speaker embeddings (`wespeaker_en_voxceleb_resnet34_LM.onnx`, ~25 MB downloaded once on first use), plus **Rename Speakers** to assign real names across the transcript and exports.
 - **Noise Gate & Hallucination Filtering**: Built-in Silero VAD + configurable RMS **Noise Gate** in **Settings** to prevent fan/room noise from triggering phantom phrases.
 - **Crash-Safe Storage & Exports**: Saves sample-aligned `mic.wav`, `remote.wav`, `mixed.wav`, incremental `transcript.jsonl`, and `transcript.md` / `.txt` / `.srt` / `.json` in `Documents\LocalTranscriber\<timestamp>_<title>\`.
 - **Post-Call Polish**: Click **Polish / Re-transcribe Full Audio** after stopping to run a higher-context Whisper pass + global agglomerative speaker clustering (`transcript_polished.*`).

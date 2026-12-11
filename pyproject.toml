@@ -1,11 +1,11 @@
 [project]
 name = "local-transcriber"
 version = "0.1.0"
-description = "Local bidirectional Windows Zoom audio capture and GPU Whisper transcription desktop app"
+description = "Local Windows desktop app for live bidirectional meeting & system audio transcription with Whisper and speaker diarization"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11,<3.13"
-keywords = ["whisper", "transcription", "zoom", "wasapi", "diarization", "pyside6", "faster-whisper"]
+keywords = ["whisper", "transcription", "meetings", "zoom", "google-meet", "teams", "youtube", "wasapi", "diarization", "pyside6", "faster-whisper"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Win32 (MS Windows)",

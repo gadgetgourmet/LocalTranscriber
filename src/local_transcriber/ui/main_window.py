@@ -1,4 +1,4 @@
-"""Main PySide6 desktop window for bidirectional Zoom capture and GPU Whisper transcription."""
+"""Main PySide6 desktop window for bidirectional Windows audio capture and Whisper transcription."""
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ class MainWindow(QMainWindow):
         enumerate_devices_on_start: bool = True,
     ) -> None:
         super().__init__()
-        self.setWindowTitle(f"LocalTranscriber v{__version__} — Zoom & Mic GPU Whisper")
+        self.setWindowTitle(f"LocalTranscriber v{__version__} — Live Local Whisper Transcription")
         self.resize(1040, 760)
         self.setMinimumSize(860, 620)
         icon_path = get_app_icon_path()
@@ -228,7 +228,7 @@ class MainWindow(QMainWindow):
         self.mic_meter = LevelMeter()
         audio_layout.addWidget(self.mic_meter, 0, 2)
 
-        self.remote_check = QCheckBox(f"Speaker / Zoom Audio ({self._config.remote_label})")
+        self.remote_check = QCheckBox(f"System / Meeting Audio ({self._config.remote_label})")
         self.remote_check.setChecked(self._config.remote_enabled)
         self.remote_check.toggled.connect(self._on_source_toggled)
         audio_layout.addWidget(self.remote_check, 1, 0)
@@ -250,7 +250,7 @@ class MainWindow(QMainWindow):
         self.test_audio_btn = QPushButton("Test Audio")
         self.test_audio_btn.setObjectName("TestAudioButton")
         self.test_audio_btn.setProperty("testing", "false")
-        self.test_audio_btn.setToolTip("Preview live microphone & Zoom speaker levels without recording")
+        self.test_audio_btn.setToolTip("Preview live microphone & system audio levels without recording")
         self.test_audio_btn.clicked.connect(self._toggle_test_audio)
         btn_col.addWidget(self.test_audio_btn)
 
@@ -323,8 +323,8 @@ class MainWindow(QMainWindow):
         self.transcript_view.setObjectName("TranscriptView")
         self.transcript_view.setOpenExternalLinks(False)
         self.transcript_view.setPlaceholderText(
-            "Select your Microphone and Speaker/Zoom output device above.\n"
-            "Click 'Test Audio' to verify levels, then click 'Start Recording' to begin live GPU transcription."
+            "Select your Microphone and System / Meeting Audio output device above.\n"
+            "Click 'Test Audio' to verify levels, then click 'Start Recording' to begin live transcription."
         )
         root.addWidget(self.transcript_view, 1)
 
@@ -586,7 +586,7 @@ class MainWindow(QMainWindow):
             needs_reload = dlg.apply_to_config(self._config)
             self._save_config()
             self.mic_check.setText(f"Microphone ({self._config.mic_label})")
-            self.remote_check.setText(f"Speaker / Zoom Audio ({self._config.remote_label})")
+            self.remote_check.setText(f"System / Meeting Audio ({self._config.remote_label})")
             self._worker.configure_diarization(
                 self._config.diarize_remote,
                 self._config.remote_label,
@@ -646,7 +646,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(
                 self,
                 "No Audio Source Selected",
-                "Enable at least one Microphone or Speaker / Zoom Audio source.",
+                "Enable at least one Microphone or System / Meeting Audio source.",
             )
             return
 

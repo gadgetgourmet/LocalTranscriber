@@ -1,4 +1,4 @@
-"""Local ONNX speaker embedding and diarization for multi-party Zoom calls."""
+"""Local ONNX speaker embedding and diarization for multi-speaker meeting and media audio."""
 
 from local_transcriber.diarization.diarizer import (
     OnlineSpeakerDiarizer,

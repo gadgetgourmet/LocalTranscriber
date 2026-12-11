@@ -130,8 +130,8 @@ class SettingsDialog(QDialog):
         )
         self.bleed_chk.setChecked(config.suppress_speaker_bleed)
         self.bleed_chk.setToolTip(
-            "When Zoom plays through physical speakers rather than headphones, the mic can pick up "
-            "remote voices. Enabling this attenuates mic triggers when remote audio is much louder."
+            "When meeting or media audio plays through physical speakers rather than headphones, the mic can pick up "
+            "remote voices. Enabling this attenuates mic triggers when system audio is much louder."
         )
         root.addWidget(self.bleed_chk)
 
