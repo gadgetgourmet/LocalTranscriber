@@ -1,0 +1,110 @@
+name: Release Windows Installers
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (without leading v, e.g. 0.1.0)"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [cpu, cuda]
+
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $ver = "${{ github.ref_name }}".TrimStart("v")
+          } else {
+            $ver = "${{ inputs.version }}".TrimStart("v")
+          }
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+          echo "variant_upper=${{ matrix.variant }}".ToUpper() >> $env:GITHUB_OUTPUT
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (${{ matrix.variant }})
+        shell: pwsh
+        run: |
+          if ("${{ matrix.variant }}" -eq "cuda") {
+            uv sync --python 3.11 --extra cuda --group build
+          } else {
+            uv sync --python 3.11 --group build
+          }
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build PyInstaller bundle and Inno Setup installer
+        shell: pwsh
+        run: |
+          .\packaging\build.ps1 -Variant "${{ matrix.variant }}" -Version "${{ steps.meta.outputs.version }}"
+
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $dir = "installer_output"
+          $exe = Get-ChildItem $dir -Filter "*.exe" | Select-Object -First 1
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($exe.Name)" | Out-File -Encoding ascii "$dir\SHA256SUMS-${{ matrix.variant }}.txt"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.variant }}
+          path: installer_output/*
+
+  publish:
+    needs: build-installer
+    runs-on: windows-latest
+    steps:
+      - name: Download built installers
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Combine SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-Content artifacts\SHA256SUMS-*.txt | Set-Content -Encoding ascii artifacts\SHA256SUMS.txt
+          Remove-Item artifacts\SHA256SUMS-*.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ### Which Windows Installer Should I Download?
+            - **NVIDIA GPU PC (`*-CUDA.exe`)**: Recommended if you have an NVIDIA GeForce/RTX GPU. Includes CUDA/cuDNN libraries for fast local GPU Whisper (`large-v3-turbo`).
+            - **CPU-only PC (`*-CPU.exe`)**: Smaller download for laptops/desktops without an NVIDIA GPU (defaults to `small` / `int8` on CPU).
+
+            > **Windows SmartScreen Note:** Because this open-source release is not commercially code-signed yet, Windows Defender SmartScreen may show *"Windows protected your PC"*. Click **More info → Run anyway** (you can verify the file hash against `SHA256SUMS.txt`).
+          files: |
+            artifacts/*.exe
+            artifacts/SHA256SUMS.txt

@@ -1,0 +1,32 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Packaging & Release Artifacts
+build/
+dist/
+installer_output/
+*.spec.bak
+
+# Recordings & Local User Data
+recordings/
+*.wav
+*.mp3
+*.m4a
+*.jsonl
+*.log
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

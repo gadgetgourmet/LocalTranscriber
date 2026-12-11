@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      LOCAL_TRANSCRIBE_CPU_CI: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (CPU)
+        run: uv sync --python 3.11 --group dev
+
+      - name: Run pytest
+        run: uv run pytest -v
+
+      - name: Run app smoke test
+        run: uv run python -m local_transcribe --smoke-test

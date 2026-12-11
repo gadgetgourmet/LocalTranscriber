@@ -1,0 +1,62 @@
+[project]
+name = "local-transcribe"
+version = "0.1.0"
+description = "Local bidirectional Windows Zoom audio capture and GPU Whisper transcription desktop app"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11,<3.13"
+keywords = ["whisper", "transcription", "zoom", "wasapi", "diarization", "pyside6", "faster-whisper"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: Microsoft :: Windows :: Windows 10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "PySide6>=6.7.0",
+    "PyAudioWPatch>=0.2.12.6",
+    "faster-whisper>=1.1.0",
+    "sherpa-onnx>=1.10.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+]
+
+[project.optional-dependencies]
+cuda = [
+    "nvidia-cublas-cu12>=12.4.0",
+    "nvidia-cudnn-cu12>=9.1.0,<10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+build = [
+    "pyinstaller>=6.10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/GadgetGourmet/local-transcribe"
+Repository = "https://github.com/GadgetGourmet/local-transcribe"
+Issues = "https://github.com/GadgetGourmet/local-transcribe/issues"
+
+[project.scripts]
+local-transcribe = "local_transcribe.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/local_transcribe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.uv]
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
