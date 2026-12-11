@@ -31,17 +31,21 @@ def get_speaker_color(channel: str, speaker_id: str = "") -> str:
 
 
 def get_app_icon_path() -> Path | None:
-    """Locate assets/icon.ico in source checkout or frozen PyInstaller bundle."""
-    candidates: list[Path] = []
+    """Locate app icon (icon.ico on Windows, icon.png on macOS/Linux) in checkout or bundle."""
+    names = ("icon.ico", "icon.png") if sys.platform == "win32" else ("icon.png", "icon.ico")
+    roots: list[Path] = []
     meipass = getattr(sys, "_MEIPASS", None)
     if meipass:
-        candidates.append(Path(meipass) / "assets" / "icon.ico")
+        roots.append(Path(meipass) / "assets")
     # Source checkout: <repo>/src/local_transcriber/ui/theme.py -> parents[3] == <repo>
-    candidates.append(Path(__file__).resolve().parents[3] / "assets" / "icon.ico")
-    candidates.append(Path(sys.executable).resolve().parent / "assets" / "icon.ico")
-    for p in candidates:
-        if p.is_file():
-            return p
+    roots.append(Path(__file__).resolve().parents[3] / "assets")
+    exe_dir = Path(sys.executable).resolve().parent
+    roots.extend([exe_dir / "assets", exe_dir.parent / "Resources" / "assets"])
+    for root in roots:
+        for name in names:
+            p = root / name
+            if p.is_file():
+                return p
     return None
 DANGER_ACCENT = "#EF4444"   # Red for recording / stop
 WARN_ACCENT = "#F59E0B"     # Amber for loading / paused

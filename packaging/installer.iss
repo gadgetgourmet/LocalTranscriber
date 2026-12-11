@@ -9,7 +9,7 @@
 #define MyAppName "LocalTranscriber"
 #define MyAppExeName "LocalTranscriber.exe"
 #define MyAppPublisher "LocalTranscriber Contributors"
-#define MyAppURL "https://github.com/GadgetGourmet/LocalTranscriberr"
+#define MyAppURL "https://github.com/GadgetGourmet/LocalTranscriber"
 
 [Setup]
 AppId={{8D6E4A2E-1B65-4E83-A1C9-6D39A9B8E201}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -42,7 +43,9 @@ AVAILABLE_LANGUAGES = [
 
 
 def get_config_path() -> Path:
-    """Return the user configuration file path under %APPDATA% (or ~/.local_transcriber)."""
+    """Return the user configuration file path for Windows, macOS, or Linux."""
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "LocalTranscriber" / "config.json"
     appdata = os.environ.get("APPDATA")
     if appdata:
         return Path(appdata) / "LocalTranscriber" / "config.json"
@@ -99,8 +102,18 @@ class AppConfig:
         return target
 
     @classmethod
-    def default_for_hardware(cls, cuda_available: bool) -> AppConfig:
-        """Return hardware-appropriate first-run defaults (CPU uses smaller int8 model)."""
+    def default_for_hardware(
+        cls,
+        cuda_available: bool,
+        mlx_available: bool = False,
+    ) -> AppConfig:
+        """Return hardware-appropriate first-run defaults (CUDA, Apple Silicon MLX, or CPU)."""
+        if mlx_available:
+            return cls(
+                model_name="large-v3-turbo",
+                compute_type="float16",
+                device="mlx",
+            )
         if cuda_available:
             return cls()
         return cls(

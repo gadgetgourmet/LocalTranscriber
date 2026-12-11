@@ -24,8 +24,16 @@ from local_transcriber.ui.theme import APP_STYLESHEET, get_app_icon_path  # noqa
 def _run_smoke_test(app: QApplication) -> int:
     """Verify frozen or source runtime imports, assets, and Qt window construction."""
     import faster_whisper
-    import pyaudiowpatch  # noqa: F401
     import sherpa_onnx  # noqa: F401
+
+    from local_transcriber.audio.capture import find_macos_audio_helper
+
+    if sys.platform == "win32":
+        import pyaudiowpatch  # noqa: F401
+    elif sys.platform == "darwin":
+        import sounddevice  # noqa: F401
+        import mlx.core  # noqa: F401
+        import mlx_whisper  # noqa: F401
 
     vad_asset = Path(faster_whisper.__file__).resolve().parent / "assets" / "silero_vad_v6.onnx"
     gpu = get_gpu_info()
@@ -33,16 +41,22 @@ def _run_smoke_test(app: QApplication) -> int:
     window.close()
     app.processEvents()
 
+    helper_exists = find_macos_audio_helper() is not None if sys.platform == "darwin" else None
     payload = {
         "version": __version__,
+        "platform": sys.platform,
         "frozen": bool(getattr(sys, "frozen", False)),
+        "backend": gpu.get("backend", "cpu"),
         "cuda_available": bool(gpu.get("cuda_available", False)),
+        "mlx_available": bool(gpu.get("mlx_available", False)),
         "gpu_name": gpu.get("gpu_name", ""),
         "vad_asset_exists": vad_asset.is_file(),
         "icon_exists": get_app_icon_path() is not None,
+        "macos_audio_helper_exists": helper_exists,
     }
     print(json.dumps(payload))
-    return 0 if payload["vad_asset_exists"] else 1
+    ok = payload["vad_asset_exists"] and (helper_exists is not False)
+    return 0 if ok else 1
 
 
 def main() -> int:

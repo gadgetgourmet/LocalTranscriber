@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  test-windows:
     runs-on: windows-latest
     env:
       QT_QPA_PLATFORM: offscreen
@@ -23,6 +23,39 @@ jobs:
 
       - name: Install dependencies (CPU)
         run: uv sync --python 3.11 --group dev
+
+      - name: Run pytest
+        run: uv run pytest -v
+
+      - name: Run app smoke test
+        run: uv run python -m local_transcriber --smoke-test
+
+  test-macos:
+    runs-on: macos-15
+    env:
+      QT_QPA_PLATFORM: offscreen
+      LOCAL_TRANSCRIBER_CPU_CI: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (Apple Silicon + MLX)
+        run: uv sync --python 3.11 --group dev
+
+      - name: Compile ScreenCaptureKit helper
+        run: |
+          mkdir -p build/macos
+          swiftc -swift-version 5 -O -parse-as-library \
+            -target arm64-apple-macosx13.0 \
+            packaging/macos/SystemAudioCapture.swift \
+            -o build/macos/LocalTranscriberAudioHelper
+          chmod +x build/macos/LocalTranscriberAudioHelper
 
       - name: Run pytest
         run: uv run pytest -v

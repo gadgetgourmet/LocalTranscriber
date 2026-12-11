@@ -1,16 +1,18 @@
 [project]
 name = "local-transcriber"
 version = "0.1.0"
-description = "Local Windows desktop app for live bidirectional meeting & system audio transcription with Whisper and speaker diarization"
+description = "Local Windows & Apple Silicon macOS app for live bidirectional meeting & system audio transcription with Whisper and speaker diarization"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11,<3.13"
-keywords = ["whisper", "transcription", "meetings", "zoom", "google-meet", "teams", "youtube", "wasapi", "diarization", "pyside6", "faster-whisper"]
+keywords = ["whisper", "transcription", "meetings", "zoom", "google-meet", "teams", "youtube", "wasapi", "screencapturekit", "mlx", "macos", "apple-silicon", "diarization", "pyside6", "faster-whisper"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Win32 (MS Windows)",
+    "Environment :: MacOS X",
     "Intended Audience :: End Users/Desktop",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS :: MacOS X",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: Microsoft :: Windows :: Windows 10",
     "Programming Language :: Python :: 3.11",
@@ -18,7 +20,9 @@ classifiers = [
 ]
 dependencies = [
     "PySide6>=6.7.0",
-    "PyAudioWPatch>=0.2.12.6",
+    "PyAudioWPatch>=0.2.12.6; sys_platform == 'win32'",
+    "sounddevice>=0.5.0; sys_platform == 'darwin'",
+    "mlx-whisper>=0.4.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "faster-whisper>=1.1.0",
     "sherpa-onnx>=1.10.0",
     "numpy>=1.26.0",
@@ -27,8 +31,8 @@ dependencies = [
 
 [project.optional-dependencies]
 cuda = [
-    "nvidia-cublas-cu12>=12.4.0",
-    "nvidia-cudnn-cu12>=9.1.0,<10",
+    "nvidia-cublas-cu12>=12.4.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "nvidia-cudnn-cu12>=9.1.0,<10; sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
 
 [dependency-groups]
@@ -40,9 +44,9 @@ build = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/GadgetGourmet/LocalTranscriberr"
-Repository = "https://github.com/GadgetGourmet/LocalTranscriberr"
-Issues = "https://github.com/GadgetGourmet/LocalTranscriberr/issues"
+Homepage = "https://github.com/GadgetGourmet/LocalTranscriber"
+Repository = "https://github.com/GadgetGourmet/LocalTranscriber"
+Issues = "https://github.com/GadgetGourmet/LocalTranscriber/issues"
 
 [project.scripts]
 local-transcriber = "local_transcriber.__main__:main"
@@ -59,4 +63,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.uv]
-required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+required-environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]

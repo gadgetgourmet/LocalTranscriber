@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 import tempfile
 import threading
 import urllib.request
@@ -41,6 +42,8 @@ class EmbedderProtocol(Protocol):
 def default_model_cache_dirs() -> list[Path]:
     """Return candidate directories for caching downloaded ONNX speaker models."""
     dirs: list[Path] = []
+    if sys.platform == "darwin":
+        dirs.append(Path.home() / "Library" / "Application Support" / "LocalTranscriber" / "models")
     appdata = os.environ.get("APPDATA")
     if appdata:
         dirs.append(Path(appdata) / "LocalTranscriber" / "models")

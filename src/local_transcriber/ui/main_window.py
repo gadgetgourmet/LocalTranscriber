@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QThread, QTimer, Signal, Slot
@@ -87,8 +88,10 @@ class MainWindow(QMainWindow):
             if has_saved:
                 self._config = AppConfig.load(config_path)
             else:
+                gpu = get_gpu_info()
                 self._config = AppConfig.default_for_hardware(
-                    bool(get_gpu_info().get("cuda_available", False))
+                    bool(gpu.get("cuda_available", False)),
+                    mlx_available=bool(gpu.get("mlx_available", False)),
                 )
         self._mics: list[AudioDevice] = []
         self._loopbacks: list[AudioDevice] = []
@@ -375,12 +378,15 @@ class MainWindow(QMainWindow):
 
     def _init_gpu_badge(self) -> None:
         info = get_gpu_info()
-        if info["cuda_available"]:
-            vram = f" ({info['vram_mb'] // 1024} GB)" if info.get("vram_mb") else ""
+        vram = f" ({info['vram_mb'] // 1024} GB)" if info.get("vram_mb") else ""
+        if info.get("cuda_available"):
             self.gpu_pill.setText(f"{info['gpu_name']}{vram} • CUDA")
             self.gpu_pill.set_variant("success")
+        elif info.get("mlx_available"):
+            self.gpu_pill.setText(f"{info['gpu_name']}{vram} • MLX")
+            self.gpu_pill.set_variant("success")
         else:
-            self.gpu_pill.setText("CPU Mode (CUDA unavailable)")
+            self.gpu_pill.setText("CPU Mode")
             self.gpu_pill.set_variant("warning")
 
     def _refresh_speaker_filter_options(self) -> None:
@@ -555,8 +561,8 @@ class MainWindow(QMainWindow):
         gpu_name = info.get("gpu_name") or dev
         vram = f" ({info['vram_mb'] // 1024} GB)" if info.get("vram_mb") else ""
 
-        if dev == "CUDA":
-            self.gpu_pill.setText(f"{gpu_name}{vram} • {info['model_name']} ({ct})")
+        if dev in ("CUDA", "MLX"):
+            self.gpu_pill.setText(f"{gpu_name}{vram} • {info['model_name']} ({dev})")
             self.gpu_pill.set_variant("success")
         else:
             self.gpu_pill.setText(f"CPU ({ct}) • {info['model_name']}")
@@ -564,7 +570,7 @@ class MainWindow(QMainWindow):
 
         if info.get("fallback_reason"):
             self.status_bar.showMessage(
-                f"CUDA fallback to CPU: {info['fallback_reason']}"
+                f"Accelerator fallback to CPU: {info['fallback_reason']}"
             )
         else:
             self.status_bar.showMessage(
@@ -1108,6 +1114,8 @@ class MainWindow(QMainWindow):
         path.mkdir(parents=True, exist_ok=True)
         if os.name == "nt":
             os.startfile(str(path))
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", str(path)])
         else:
             subprocess.Popen(["xdg-open", str(path)])
 

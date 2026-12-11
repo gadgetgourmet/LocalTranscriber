@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import platform
 import subprocess
 import sys
 from pathlib import Path
@@ -141,8 +142,65 @@ def _query_nvidia_smi() -> tuple[str, int | None]:
     return "", None
 
 
+def is_apple_silicon() -> bool:
+    """Return True when running on macOS Apple Silicon (arm64)."""
+    return sys.platform == "darwin" and platform.machine().lower() in ("arm64", "aarch64")
+
+
+def _query_macos_apple_silicon() -> tuple[str, int | None]:
+    """Query Apple Silicon chip name and unified memory size in MiB via sysctl."""
+    chip = "Apple Silicon"
+    mem_mb: int | None = None
+    try:
+        proc = subprocess.run(
+            ["sysctl", "-n", "machdep.cpu.brand_string"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            chip = proc.stdout.strip()
+    except Exception:
+        pass
+    try:
+        proc = subprocess.run(
+            ["sysctl", "-n", "hw.memsize"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if proc.returncode == 0 and proc.stdout.strip().isdigit():
+            mem_mb = int(proc.stdout.strip()) // (1024 * 1024)
+    except Exception:
+        pass
+    return chip, mem_mb
+
+
 def get_gpu_info() -> dict[str, Any]:
-    """Return CUDA availability, device count, GPU name, VRAM, and registered DLL directories."""
+    """Return accelerator availability (CUDA on Windows, MLX Metal on Apple Silicon)."""
+    if sys.platform == "darwin":
+        chip_name, mem_mb = _query_macos_apple_silicon()
+        mlx_available = False
+        mlx_error = ""
+        if is_apple_silicon():
+            try:
+                import mlx.core as mx
+
+                mlx_available = bool(mx.metal.is_available())
+            except Exception as exc:
+                mlx_error = str(exc)
+        return {
+            "backend": "mlx" if mlx_available else "cpu",
+            "cuda_available": False,
+            "mlx_available": mlx_available,
+            "gpu_available": mlx_available,
+            "device_count": 1 if mlx_available else 0,
+            "gpu_name": chip_name if mlx_available else f"{chip_name} (CPU)",
+            "vram_mb": mem_mb,
+            "dll_dirs": [],
+            "error": mlx_error,
+        }
+
     dll_dirs = configure_cuda_dlls()
     device_count = 0
     cuda_error = ""
@@ -159,7 +217,10 @@ def get_gpu_info() -> dict[str, Any]:
         gpu_name = "NVIDIA CUDA GPU"
 
     return {
+        "backend": "cuda" if device_count > 0 else "cpu",
         "cuda_available": device_count > 0,
+        "mlx_available": False,
+        "gpu_available": device_count > 0,
         "device_count": device_count,
         "gpu_name": gpu_name or ("CPU only" if device_count == 0 else "NVIDIA GPU"),
         "vram_mb": vram_mb,
