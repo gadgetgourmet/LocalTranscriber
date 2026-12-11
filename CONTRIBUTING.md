@@ -1,6 +1,6 @@
-# Contributing to LocalTranscribe
+# Contributing to LocalTranscriber
 
-Thank you for contributing to LocalTranscribe!
+Thank you for contributing to LocalTranscriber!
 
 ## Development Setup
 
@@ -23,7 +23,7 @@ uv sync --python 3.11 --group dev --group build
 
 ### Run from Source
 ```powershell
-uv run python -m local_transcribe
+uv run python -m local_transcriber
 ```
 
 ### Run Tests
@@ -32,7 +32,7 @@ uv run pytest -v
 ```
 On machines without an NVIDIA GPU, run with:
 ```powershell
-$env:LOCAL_TRANSCRIBE_CPU_CI = "1"
+$env:LOCAL_TRANSCRIBER_CPU_CI = "1"
 uv run pytest -v
 ```
 

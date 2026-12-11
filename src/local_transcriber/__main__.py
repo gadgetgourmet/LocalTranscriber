@@ -1,4 +1,4 @@
-"""Application entry point for LocalTranscribe."""
+"""Application entry point for LocalTranscriber."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 # Must register NVIDIA cuBLAS/cuDNN DLL paths before importing CTranslate2 / faster-whisper.
-from local_transcribe.cuda_setup import configure_cuda_dlls, get_gpu_info
+from local_transcriber.cuda_setup import configure_cuda_dlls, get_gpu_info
 
 configure_cuda_dlls()
 
@@ -16,9 +16,9 @@ from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtGui import QIcon  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from local_transcribe import __app_name__, __version__  # noqa: E402
-from local_transcribe.ui.main_window import MainWindow  # noqa: E402
-from local_transcribe.ui.theme import APP_STYLESHEET, get_app_icon_path  # noqa: E402
+from local_transcriber import __app_name__, __version__  # noqa: E402
+from local_transcriber.ui.main_window import MainWindow  # noqa: E402
+from local_transcriber.ui.theme import APP_STYLESHEET, get_app_icon_path  # noqa: E402
 
 
 def _run_smoke_test(app: QApplication) -> int:
@@ -57,7 +57,7 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(__app_name__)
     app.setApplicationVersion(__version__)
-    app.setOrganizationName("LocalTranscribe")
+    app.setOrganizationName("LocalTranscriber")
     app.setStyle("Fusion")
     app.setStyleSheet(APP_STYLESHEET)
 

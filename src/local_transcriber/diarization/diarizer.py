@@ -15,8 +15,8 @@ from typing import Protocol
 import numpy as np
 from scipy.cluster.hierarchy import fcluster, linkage
 
-from local_transcribe.audio.resample import TARGET_SAMPLE_RATE
-from local_transcribe.models import TranscriptSegment
+from local_transcriber.audio.resample import TARGET_SAMPLE_RATE
+from local_transcriber.models import TranscriptSegment
 
 logger = logging.getLogger(__name__)
 
@@ -43,9 +43,10 @@ def default_model_cache_dirs() -> list[Path]:
     dirs: list[Path] = []
     appdata = os.environ.get("APPDATA")
     if appdata:
+        dirs.append(Path(appdata) / "LocalTranscriber" / "models")
         dirs.append(Path(appdata) / "LocalTranscribe" / "models")
-    dirs.append(Path.home() / ".local_transcribe" / "models")
-    dirs.append(Path(tempfile.gettempdir()) / "LocalTranscribe" / "models")
+    dirs.append(Path.home() / ".local_transcriber" / "models")
+    dirs.append(Path(tempfile.gettempdir()) / "LocalTranscriber" / "models")
     return dirs
 
 
@@ -85,7 +86,7 @@ def ensure_speaker_model(model_dir: Path | None = None) -> Path:
         tmp = target_dir / f"{filename}.tmp"
         try:
             logger.info("Downloading speaker diarization model %s...", filename)
-            req = urllib.request.Request(url, headers={"User-Agent": "LocalTranscribe/0.1"})
+            req = urllib.request.Request(url, headers={"User-Agent": "LocalTranscriber/0.1"})
             with urllib.request.urlopen(req, timeout=60) as resp, tmp.open("wb") as fh:
                 while True:
                     chunk = resp.read(1024 * 128)

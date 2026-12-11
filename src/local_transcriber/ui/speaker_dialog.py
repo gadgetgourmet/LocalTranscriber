@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from local_transcribe.ui.theme import get_speaker_color
+from local_transcriber.ui.theme import get_speaker_color
 
 
 class SpeakerRenameDialog(QDialog):

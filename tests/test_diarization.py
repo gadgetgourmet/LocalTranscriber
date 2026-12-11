@@ -7,14 +7,14 @@ from pathlib import Path
 
 import numpy as np
 
-from local_transcribe.audio.resample import TARGET_SAMPLE_RATE, float32_to_int16_pcm
-from local_transcribe.diarization.diarizer import (
+from local_transcriber.audio.resample import TARGET_SAMPLE_RATE, float32_to_int16_pcm
+from local_transcriber.diarization.diarizer import (
     OnlineSpeakerDiarizer,
     SpeakerEmbedder,
     diarize_offline_segments,
     ensure_speaker_model,
 )
-from local_transcribe.models import TranscriptSegment
+from local_transcriber.models import TranscriptSegment
 
 
 class _OrthogonalEmbedder:

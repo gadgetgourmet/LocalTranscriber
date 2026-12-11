@@ -7,7 +7,7 @@ from typing import Iterator
 
 import pyaudiowpatch as pyaudio
 
-from local_transcribe.models import AudioDevice
+from local_transcriber.models import AudioDevice
 
 
 @contextmanager

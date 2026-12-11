@@ -10,14 +10,14 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal, Slot
 
-from local_transcribe.diarization.diarizer import (
+from local_transcriber.diarization.diarizer import (
     OnlineSpeakerDiarizer,
     SpeakerEmbedder,
     diarize_offline_segments,
 )
-from local_transcribe.models import TranscriptSegment, Utterance
-from local_transcribe.storage.exporter import sort_segments
-from local_transcribe.transcription.engine import WhisperEngine
+from local_transcriber.models import TranscriptSegment, Utterance
+from local_transcriber.storage.exporter import sort_segments
+from local_transcriber.transcription.engine import WhisperEngine
 
 logger = logging.getLogger(__name__)
 

@@ -5,14 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from local_transcribe.models import SessionInfo, TranscriptSegment
-from local_transcribe.storage.exporter import (
+from local_transcriber.models import SessionInfo, TranscriptSegment
+from local_transcriber.storage.exporter import (
     export_session,
     format_srt_timestamp,
     format_timestamp_hms,
     load_jsonl_segments,
 )
-from local_transcribe.storage.recorder import SessionRecorder
+from local_transcriber.storage.recorder import SessionRecorder
 
 
 def test_timestamps_and_chronological_export(tmp_path: Path) -> None:

@@ -9,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication
 
-from local_transcribe.config import AppConfig
-from local_transcribe.models import AudioDevice, TranscriptSegment
-from local_transcribe.ui.main_window import MainWindow
+from local_transcriber.config import AppConfig
+from local_transcriber.models import AudioDevice, TranscriptSegment
+from local_transcriber.ui.main_window import MainWindow
 
 
 def test_main_window_offscreen_workflow(tmp_path: Path) -> None:

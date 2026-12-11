@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement or new capability for LocalTranscribe
+about: Suggest an improvement or new capability for LocalTranscriber
 title: "[Feature]: "
 labels: enhancement
 ---

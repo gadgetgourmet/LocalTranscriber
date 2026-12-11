@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for LocalTranscribe (--onedir Windows desktop distribution)."""
+"""PyInstaller spec for LocalTranscriber (--onedir Windows desktop distribution)."""
 
 import importlib.util
 import os
@@ -23,7 +23,7 @@ def _find_nvidia_root() -> Path | None:
 
 
 nv_root = _find_nvidia_root()
-variant = os.environ.get("LOCAL_TRANSCRIBE_VARIANT", "").strip().lower()
+variant = os.environ.get("LOCAL_TRANSCRIBER_VARIANT", "").strip().lower()
 if not variant:
     variant = "cuda" if (nv_root and (nv_root / "cudnn" / "bin").is_dir()) else "cpu"
 
@@ -33,20 +33,20 @@ datas = [
 ]
 binaries = []
 hiddenimports = [
-    "local_transcribe",
-    "local_transcribe.cuda_setup",
-    "local_transcribe.audio.capture",
-    "local_transcribe.audio.devices",
-    "local_transcribe.audio.resample",
-    "local_transcribe.audio.vad",
-    "local_transcribe.diarization.diarizer",
-    "local_transcribe.storage.exporter",
-    "local_transcribe.storage.recorder",
-    "local_transcribe.transcription.engine",
-    "local_transcribe.transcription.worker",
-    "local_transcribe.ui.main_window",
-    "local_transcribe.ui.settings_dialog",
-    "local_transcribe.ui.speaker_dialog",
+    "local_transcriber",
+    "local_transcriber.cuda_setup",
+    "local_transcriber.audio.capture",
+    "local_transcriber.audio.devices",
+    "local_transcriber.audio.resample",
+    "local_transcriber.audio.vad",
+    "local_transcriber.diarization.diarizer",
+    "local_transcriber.storage.exporter",
+    "local_transcriber.storage.recorder",
+    "local_transcriber.transcription.engine",
+    "local_transcriber.transcription.worker",
+    "local_transcriber.ui.main_window",
+    "local_transcriber.ui.settings_dialog",
+    "local_transcriber.ui.speaker_dialog",
     "scipy.cluster.hierarchy",
     "scipy.spatial.distance",
     "scipy.signal",
@@ -101,7 +101,7 @@ excludes = [
 ]
 
 a = Analysis(
-    [str(SRC_DIR / "local_transcribe" / "__main__.py")],
+    [str(SRC_DIR / "local_transcriber" / "__main__.py")],
     pathex=[str(SRC_DIR)],
     binaries=binaries,
     datas=datas,
@@ -120,7 +120,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="LocalTranscribe",
+    name="LocalTranscriber",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -136,5 +136,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="LocalTranscribe",
+    name="LocalTranscriber",
 )

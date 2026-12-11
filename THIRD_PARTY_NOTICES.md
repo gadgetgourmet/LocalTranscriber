@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-LocalTranscribe relies on the following open-source libraries, pre-trained models, and runtime components. When distributed as a binary release, these components remain subject to their respective licenses.
+LocalTranscriber relies on the following open-source libraries, pre-trained models, and runtime components. When distributed as a binary release, these components remain subject to their respective licenses.
 
 | Component | License | Notes |
 | --- | --- | --- |

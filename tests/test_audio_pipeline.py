@@ -7,14 +7,14 @@ from pathlib import Path
 
 import numpy as np
 
-from local_transcribe.audio.resample import (
+from local_transcriber.audio.resample import (
     TARGET_SAMPLE_RATE,
     compute_rms_db,
     pcm_bytes_to_mono_16k,
     rms_to_meter_level,
 )
-from local_transcribe.audio.vad import FRAME_SAMPLES, UtteranceSegmenter
-from local_transcribe.storage.recorder import SessionRecorder
+from local_transcriber.audio.vad import FRAME_SAMPLES, UtteranceSegmenter
+from local_transcriber.storage.recorder import SessionRecorder
 
 
 class _FakeDetector:

@@ -1,4 +1,4 @@
-; Inno Setup 6 installer script for LocalTranscribe (Windows 10/11 64-bit)
+; Inno Setup 6 installer script for LocalTranscriber (Windows 10/11 64-bit)
 #ifndef MyAppVersion
   #define MyAppVersion "0.1.0"
 #endif
@@ -6,10 +6,10 @@
   #define MyVariant "CUDA"
 #endif
 
-#define MyAppName "LocalTranscribe"
-#define MyAppExeName "LocalTranscribe.exe"
-#define MyAppPublisher "LocalTranscribe Contributors"
-#define MyAppURL "https://github.com/GadgetGourmet/local-transcribe"
+#define MyAppName "LocalTranscriber"
+#define MyAppExeName "LocalTranscriber.exe"
+#define MyAppPublisher "LocalTranscriber Contributors"
+#define MyAppURL "https://github.com/GadgetGourmet/LocalTranscriberr"
 
 [Setup]
 AppId={{8D6E4A2E-1B65-4E83-A1C9-6D39A9B8E201}
@@ -25,7 +25,7 @@ DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
 OutputDir=..\installer_output
-OutputBaseFilename=LocalTranscribe-Setup-{#MyAppVersion}-{#MyVariant}
+OutputBaseFilename=LocalTranscriber-Setup-{#MyAppVersion}-{#MyVariant}
 SetupIconFile=..\assets\icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/normal
@@ -45,7 +45,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\dist\LocalTranscribe\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\LocalTranscriber\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 

@@ -1,4 +1,4 @@
-"""Render a clean screenshot of LocalTranscribe MainWindow to assets/screenshot.png."""
+"""Render a clean screenshot of LocalTranscriber MainWindow to assets/screenshot.png."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtGui import QIcon, QPixmap  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from local_transcribe.config import AppConfig  # noqa: E402
-from local_transcribe.models import AudioDevice, TranscriptSegment  # noqa: E402
-from local_transcribe.ui.main_window import MainWindow  # noqa: E402
-from local_transcribe.ui.theme import APP_STYLESHEET, get_app_icon_path  # noqa: E402
+from local_transcriber.config import AppConfig  # noqa: E402
+from local_transcriber.models import AudioDevice, TranscriptSegment  # noqa: E402
+from local_transcriber.ui.main_window import MainWindow  # noqa: E402
+from local_transcriber.ui.theme import APP_STYLESHEET, get_app_icon_path  # noqa: E402
 
 
 def main() -> None:
@@ -47,7 +47,7 @@ def main() -> None:
             load_model_on_start=False,
             enumerate_devices_on_start=False,
         )
-        win.resize(1060, 720)
+        win.resize(1100, 720)
 
         mics = [
             AudioDevice(
@@ -146,7 +146,7 @@ def main() -> None:
                 text="Sounds good, I'll review the release notes right after",
             )
         )
-        win.status_bar.showMessage("Recording to Documents\\LocalTranscribe\\2026-12-11_08-00-12_Q4_Product_Roadmap_Sync")
+        win.status_bar.showMessage("Recording to Documents\\LocalTranscriber\\2026-12-11_08-00-12_Q4_Product_Roadmap_Sync")
 
         win.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
         win.show()

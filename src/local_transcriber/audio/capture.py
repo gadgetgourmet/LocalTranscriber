@@ -12,15 +12,15 @@ from typing import Callable
 import numpy as np
 import pyaudiowpatch as pyaudio
 
-from local_transcribe.audio.devices import find_device_by_name, list_audio_devices
-from local_transcribe.audio.resample import (
+from local_transcriber.audio.devices import find_device_by_name, list_audio_devices
+from local_transcriber.audio.resample import (
     TARGET_SAMPLE_RATE,
     compute_rms_db,
     pcm_bytes_to_mono_16k,
     rms_to_meter_level,
 )
-from local_transcribe.audio.vad import UtteranceSegmenter
-from local_transcribe.models import AudioDevice, ChannelType, Utterance
+from local_transcriber.audio.vad import UtteranceSegmenter
+from local_transcriber.models import AudioDevice, ChannelType, Utterance
 
 logger = logging.getLogger(__name__)
 

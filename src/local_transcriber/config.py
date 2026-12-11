@@ -42,15 +42,15 @@ AVAILABLE_LANGUAGES = [
 
 
 def get_config_path() -> Path:
-    """Return the user configuration file path under %APPDATA% (or ~/.local_transcribe)."""
+    """Return the user configuration file path under %APPDATA% (or ~/.local_transcriber)."""
     appdata = os.environ.get("APPDATA")
     if appdata:
-        return Path(appdata) / "LocalTranscribe" / "config.json"
-    return Path.home() / ".local_transcribe" / "config.json"
+        return Path(appdata) / "LocalTranscriber" / "config.json"
+    return Path.home() / ".local_transcriber" / "config.json"
 
 
 def default_output_dir() -> str:
-    return str(Path.home() / "Documents" / "LocalTranscribe")
+    return str(Path.home() / "Documents" / "LocalTranscriber")
 
 
 @dataclass(slots=True)

@@ -36,7 +36,7 @@ def get_app_icon_path() -> Path | None:
     meipass = getattr(sys, "_MEIPASS", None)
     if meipass:
         candidates.append(Path(meipass) / "assets" / "icon.ico")
-    # Source checkout: <repo>/src/local_transcribe/ui/theme.py -> parents[3] == <repo>
+    # Source checkout: <repo>/src/local_transcriber/ui/theme.py -> parents[3] == <repo>
     candidates.append(Path(__file__).resolve().parents[3] / "assets" / "icon.ico")
     candidates.append(Path(sys.executable).resolve().parent / "assets" / "icon.ico")
     for p in candidates:

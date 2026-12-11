@@ -10,7 +10,7 @@ jobs:
     runs-on: windows-latest
     env:
       QT_QPA_PLATFORM: offscreen
-      LOCAL_TRANSCRIBE_CPU_CI: "1"
+      LOCAL_TRANSCRIBER_CPU_CI: "1"
 
     steps:
       - name: Checkout repository
@@ -28,4 +28,4 @@ jobs:
         run: uv run pytest -v
 
       - name: Run app smoke test
-        run: uv run python -m local_transcribe --smoke-test
+        run: uv run python -m local_transcriber --smoke-test

@@ -1,5 +1,5 @@
 [project]
-name = "local-transcribe"
+name = "local-transcriber"
 version = "0.1.0"
 description = "Local bidirectional Windows Zoom audio capture and GPU Whisper transcription desktop app"
 readme = "README.md"
@@ -40,19 +40,19 @@ build = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/GadgetGourmet/local-transcribe"
-Repository = "https://github.com/GadgetGourmet/local-transcribe"
-Issues = "https://github.com/GadgetGourmet/local-transcribe/issues"
+Homepage = "https://github.com/GadgetGourmet/LocalTranscriberr"
+Repository = "https://github.com/GadgetGourmet/LocalTranscriberr"
+Issues = "https://github.com/GadgetGourmet/LocalTranscriberr/issues"
 
 [project.scripts]
-local-transcribe = "local_transcribe.__main__:main"
+local-transcriber = "local_transcriber.__main__:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/local_transcribe"]
+packages = ["src/local_transcriber"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

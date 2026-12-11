@@ -261,7 +261,7 @@ wheels = [
 ]
 
 [[package]]
-name = "local-transcribe"
+name = "local-transcriber"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

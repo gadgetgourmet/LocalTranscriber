@@ -19,15 +19,15 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from local_transcribe.config import AVAILABLE_COMPUTE_TYPES, AppConfig
+from local_transcriber.config import AVAILABLE_COMPUTE_TYPES, AppConfig
 
 
 class SettingsDialog(QDialog):
-    """Modal configuration editor for LocalTranscribe."""
+    """Modal configuration editor for LocalTranscriber."""
 
     def __init__(self, config: AppConfig, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("LocalTranscribe Settings")
+        self.setWindowTitle("LocalTranscriber Settings")
         self.setMinimumWidth(500)
         self._config = config
 

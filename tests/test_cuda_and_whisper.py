@@ -9,16 +9,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from local_transcribe.audio.resample import TARGET_SAMPLE_RATE, float32_to_int16_pcm
-from local_transcribe.cuda_setup import configure_cuda_dlls, get_gpu_info
-from local_transcribe.models import Utterance
-from local_transcribe.transcription.engine import WhisperEngine, _is_hallucination
+from local_transcriber.audio.resample import TARGET_SAMPLE_RATE, float32_to_int16_pcm
+from local_transcriber.cuda_setup import configure_cuda_dlls, get_gpu_info
+from local_transcriber.models import Utterance
+from local_transcriber.transcription.engine import WhisperEngine, _is_hallucination
 
 
 def test_cuda_dlls_and_device_count() -> None:
     dirs = configure_cuda_dlls()
     info = get_gpu_info()
-    if os.environ.get("LOCAL_TRANSCRIBE_CPU_CI") == "1" and not info["cuda_available"]:
+    if os.environ.get("LOCAL_TRANSCRIBER_CPU_CI") == "1" and not info["cuda_available"]:
         pytest.skip("Skipping CUDA DLL/device assertion on CPU-only CI runner.")
 
     dir_strs = [str(d).lower() for d in dirs]
@@ -30,7 +30,7 @@ def test_cuda_dlls_and_device_count() -> None:
 
 
 def test_whisper_gpu_float16_smoke(tmp_path: Path) -> None:
-    if os.environ.get("LOCAL_TRANSCRIBE_CPU_CI") == "1" and not get_gpu_info()["cuda_available"]:
+    if os.environ.get("LOCAL_TRANSCRIBER_CPU_CI") == "1" and not get_gpu_info()["cuda_available"]:
         pytest.skip("Skipping CUDA float16 Whisper smoke test on CPU-only CI runner.")
 
     engine = WhisperEngine()

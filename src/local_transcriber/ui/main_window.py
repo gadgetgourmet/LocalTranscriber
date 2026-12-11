@@ -27,24 +27,24 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from local_transcribe import __version__
-from local_transcribe.audio.capture import DualAudioCapture
-from local_transcribe.audio.devices import find_device_by_name, list_audio_devices
-from local_transcribe.config import AVAILABLE_LANGUAGES, AVAILABLE_MODELS, AppConfig, get_config_path
-from local_transcribe.cuda_setup import get_gpu_info
-from local_transcribe.models import AudioDevice, SessionInfo, TranscriptSegment, Utterance
-from local_transcribe.storage.exporter import (
+from local_transcriber import __version__
+from local_transcriber.audio.capture import DualAudioCapture
+from local_transcriber.audio.devices import find_device_by_name, list_audio_devices
+from local_transcriber.config import AVAILABLE_LANGUAGES, AVAILABLE_MODELS, AppConfig, get_config_path
+from local_transcriber.cuda_setup import get_gpu_info
+from local_transcriber.models import AudioDevice, SessionInfo, TranscriptSegment, Utterance
+from local_transcriber.storage.exporter import (
     export_session,
     format_timestamp_hms,
     render_txt,
     sort_segments,
 )
-from local_transcribe.storage.recorder import SessionRecorder
-from local_transcribe.transcription.worker import TranscriptionWorker
-from local_transcribe.ui.settings_dialog import SettingsDialog
-from local_transcribe.ui.speaker_dialog import SpeakerRenameDialog
-from local_transcribe.ui.theme import get_app_icon_path, get_speaker_color
-from local_transcribe.ui.widgets import LevelMeter, StatusPill
+from local_transcriber.storage.recorder import SessionRecorder
+from local_transcriber.transcription.worker import TranscriptionWorker
+from local_transcriber.ui.settings_dialog import SettingsDialog
+from local_transcriber.ui.speaker_dialog import SpeakerRenameDialog
+from local_transcriber.ui.theme import get_app_icon_path, get_speaker_color
+from local_transcriber.ui.widgets import LevelMeter, StatusPill
 
 
 class _CaptureBridge(QObject):
@@ -57,7 +57,7 @@ class _CaptureBridge(QObject):
 
 
 class MainWindow(QMainWindow):
-    """Primary desktop interface for LocalTranscribe."""
+    """Primary desktop interface for LocalTranscriber."""
 
     def __init__(
         self,
@@ -68,7 +68,7 @@ class MainWindow(QMainWindow):
         enumerate_devices_on_start: bool = True,
     ) -> None:
         super().__init__()
-        self.setWindowTitle(f"LocalTranscribe v{__version__} — Zoom & Mic GPU Whisper")
+        self.setWindowTitle(f"LocalTranscriber v{__version__} — Zoom & Mic GPU Whisper")
         self.resize(1040, 760)
         self.setMinimumSize(860, 620)
         icon_path = get_app_icon_path()
@@ -167,7 +167,7 @@ class MainWindow(QMainWindow):
         header = QHBoxLayout()
         header.setSpacing(10)
 
-        title_lbl = QLabel("LocalTranscribe")
+        title_lbl = QLabel("LocalTranscriber")
         title_lbl.setObjectName("AppTitle")
         header.addWidget(title_lbl)
 

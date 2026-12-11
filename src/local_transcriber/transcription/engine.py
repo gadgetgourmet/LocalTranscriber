@@ -9,9 +9,9 @@ from typing import Callable
 
 import numpy as np
 
-from local_transcribe.audio.resample import compute_rms_db
-from local_transcribe.cuda_setup import configure_cuda_dlls, get_gpu_info
-from local_transcribe.models import ChannelType, TranscriptSegment, Utterance
+from local_transcriber.audio.resample import compute_rms_db
+from local_transcriber.cuda_setup import configure_cuda_dlls, get_gpu_info
+from local_transcriber.models import ChannelType, TranscriptSegment, Utterance
 
 configure_cuda_dlls()
 

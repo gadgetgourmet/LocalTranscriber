@@ -10,7 +10,7 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $RepoRoot
 
 try {
-    $env:LOCAL_TRANSCRIBE_VARIANT = $Variant
+    $env:LOCAL_TRANSCRIBER_VARIANT = $Variant
 
     $pyinstaller = Join-Path $RepoRoot ".venv\Scripts\pyinstaller.exe"
     if (-not (Test-Path $pyinstaller)) {
@@ -18,12 +18,12 @@ try {
     }
 
     Write-Host "Building PyInstaller bundle ($Variant)..."
-    & $pyinstaller (Join-Path $PSScriptRoot "local_transcribe.spec") --noconfirm --clean
+    & $pyinstaller (Join-Path $PSScriptRoot "local_transcriber.spec") --noconfirm --clean
     if ($LASTEXITCODE -ne 0) {
         throw "PyInstaller failed with exit code $LASTEXITCODE"
     }
 
-    $exePath = Join-Path $RepoRoot "dist\LocalTranscribe\LocalTranscribe.exe"
+    $exePath = Join-Path $RepoRoot "dist\LocalTranscriber\LocalTranscriber.exe"
     if (-not (Test-Path $exePath)) {
         throw "Expected bundle executable not found at $exePath"
     }

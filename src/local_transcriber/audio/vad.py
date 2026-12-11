@@ -9,8 +9,8 @@ from collections import deque
 
 import numpy as np
 
-from local_transcribe.audio.resample import TARGET_SAMPLE_RATE, compute_rms_db
-from local_transcribe.models import ChannelType, Utterance
+from local_transcriber.audio.resample import TARGET_SAMPLE_RATE, compute_rms_db
+from local_transcriber.models import ChannelType, Utterance
 
 logger = logging.getLogger(__name__)
 

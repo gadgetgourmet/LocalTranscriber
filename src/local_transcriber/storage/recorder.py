@@ -11,8 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
-from local_transcribe.audio.resample import TARGET_SAMPLE_RATE, float32_to_int16_pcm
-from local_transcribe.models import ChannelType, SessionInfo, TranscriptSegment
+from local_transcriber.audio.resample import TARGET_SAMPLE_RATE, float32_to_int16_pcm
+from local_transcriber.models import ChannelType, SessionInfo, TranscriptSegment
 
 
 def sanitize_slug(text: str, max_len: int = 40) -> str:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from local_transcribe.models import SessionInfo, TranscriptSegment
+from local_transcriber.models import SessionInfo, TranscriptSegment
 
 
 def format_timestamp(seconds: float) -> str:
