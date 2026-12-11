@@ -8,16 +8,6 @@ No audio ever leaves your computer.
 
 ---
 
-## Download (No Python or Source Code Needed)
-
-Grab the latest Windows 10/11 (64-bit) installer from the **Releases** tab on GitHub:
-- **`LocalTranscriber-Setup-<version>-CUDA.exe`** — Recommended if you have an **NVIDIA GPU** (bundles CUDA/cuDNN runtime DLLs for fast `float16` GPU inference).
-- **`LocalTranscriber-Setup-<version>-CPU.exe`** — Smaller download for **CPU-only** laptops/PCs (automatically uses `small` / `int8` on CPU).
-
-> **Windows SmartScreen note:** Unsigned open-source installers may trigger *"Windows protected your PC"*. Click **More info → Run anyway**, and optionally verify the download hash against `SHA256SUMS.txt`.
-
----
-
 ## Quick Start
 
 1. Launch **LocalTranscriber** from the Start Menu (or run `launch.vbs` / `run.bat` from source).
@@ -39,6 +29,17 @@ Grab the latest Windows 10/11 (64-bit) installer from the **Releases** tab on Gi
 - **Noise Gate & Hallucination Filtering**: Built-in Silero VAD + configurable RMS **Noise Gate** in **Settings** to prevent fan/room noise from triggering phantom phrases.
 - **Crash-Safe Storage & Exports**: Saves sample-aligned `mic.wav`, `remote.wav`, `mixed.wav`, incremental `transcript.jsonl`, and `transcript.md` / `.txt` / `.srt` / `.json` in `Documents\LocalTranscriber\<timestamp>_<title>\`.
 - **Post-Call Polish**: Click **Polish / Re-transcribe Full Audio** after stopping to run a higher-context Whisper pass + global agglomerative speaker clustering (`transcript_polished.*`).
+
+---
+
+## Download Windows Installers (v0.1.0)
+
+No Python or source code needed — download the Windows 10/11 (64-bit) installer for your PC:
+- **NVIDIA GPU (CUDA):** [LocalTranscriber-Setup-0.1.0-CUDA.exe](https://github.com/gadgetgourmet/LocalTranscriber/releases/download/v0.1.0/LocalTranscriber-Setup-0.1.0-CUDA.exe) (~1.1 GB — bundles CUDA/cuDNN runtime DLLs for fast `float16` GPU transcription)
+- **CPU-only:** [LocalTranscriber-Setup-0.1.0-CPU.exe](https://github.com/gadgetgourmet/LocalTranscriber/releases/download/v0.1.0/LocalTranscriber-Setup-0.1.0-CPU.exe) (~133 MB — smaller download for laptops/PCs without an NVIDIA GPU; defaults to `small` / `int8`)
+- **Checksums & All Releases:** [SHA256SUMS.txt](https://github.com/gadgetgourmet/LocalTranscriber/releases/download/v0.1.0/SHA256SUMS.txt) · [All Releases](https://github.com/gadgetgourmet/LocalTranscriber/releases)
+
+> **Windows SmartScreen note:** Unsigned open-source installers may trigger *"Windows protected your PC"*. Click **More info → Run anyway**, and optionally verify the download hash against `SHA256SUMS.txt`.
 
 ---
 
