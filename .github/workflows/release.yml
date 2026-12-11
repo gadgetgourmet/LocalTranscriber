@@ -10,12 +10,27 @@ on:
         description: "Release version (without leading v, e.g. 0.1.0)"
         required: true
         default: "0.1.0"
+      platform:
+        description: "Which installers to build and publish"
+        required: true
+        type: choice
+        default: "all"
+        options:
+          - all
+          - macos
+          - windows
+      require_macos_signing:
+        description: "Fail macOS build if signing/notarization secrets are missing"
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: write
 
 jobs:
   build-installer:
+    if: ${{ github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'windows' }}
     strategy:
       fail-fast: false
       matrix:
@@ -79,6 +94,7 @@ jobs:
           path: installer_output/*
 
   build-macos:
+    if: ${{ github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'macos' }}
     runs-on: macos-15
     steps:
       - name: Checkout repository
@@ -103,10 +119,86 @@ jobs:
       - name: Install dependencies (Apple Silicon + MLX)
         run: uv sync --python 3.11 --group build
 
-      - name: Build macOS .app and .dmg
+      - name: Import Apple Developer ID certificate and notary key
+        id: apple_signing
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_NOTARY_KEY_P8_BASE64: ${{ secrets.APPLE_NOTARY_KEY_P8_BASE64 }}
+          REQUIRE_SIGNING: ${{ github.event_name == 'push' || inputs.require_macos_signing }}
+        run: |
+          if [[ -z "$APPLE_CERTIFICATE_P12_BASE64" ]]; then
+            if [[ "$REQUIRE_SIGNING" == "true" ]]; then
+              echo "ERROR: APPLE_CERTIFICATE_P12_BASE64 secret is not configured." >&2
+              exit 1
+            fi
+            echo "No Apple Developer ID certificate configured; proceeding with ad-hoc signing."
+            exit 0
+          fi
+
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASS="$(uuidgen)"
+          CERT_PATH="$RUNNER_TEMP/developer_id.p12"
+
+          printf '%s' "$APPLE_CERTIFICATE_P12_BASE64" | base64 --decode > "$CERT_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+          curl -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$RUNNER_TEMP/DeveloperIDG2CA.cer"
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$KEYCHAIN_PATH" -T /usr/bin/codesign || true
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security default-keychain -s "$KEYCHAIN_PATH"
+
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          echo "CERT_PATH=$CERT_PATH" >> "$GITHUB_ENV"
+
+          IDENTITY_LINE="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep "Developer ID Application:" | head -n 1 || true)"
+          if [[ -z "$IDENTITY_LINE" ]]; then
+            echo "ERROR: No valid 'Developer ID Application' identity found in imported .p12." >&2
+            security find-identity -v -p codesigning "$KEYCHAIN_PATH" >&2 || true
+            exit 1
+          fi
+
+          SIGNING_HASH="$(printf '%s\n' "$IDENTITY_LINE" | awk '{print $2}')"
+          echo "Using signing identity: $IDENTITY_LINE"
+          echo "signing_identity=$SIGNING_HASH" >> "$GITHUB_OUTPUT"
+
+          if [[ -n "$APPLE_NOTARY_KEY_P8_BASE64" ]]; then
+            NOTARY_KEY_PATH="$RUNNER_TEMP/notary_key.p8"
+            printf '%s' "$APPLE_NOTARY_KEY_P8_BASE64" | base64 --decode > "$NOTARY_KEY_PATH"
+            chmod 600 "$NOTARY_KEY_PATH"
+            echo "notary_key_path=$NOTARY_KEY_PATH" >> "$GITHUB_OUTPUT"
+            echo "NOTARY_KEY_PATH=$NOTARY_KEY_PATH" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build, sign, and notarize macOS .app and .dmg
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ steps.apple_signing.outputs.signing_identity }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_NOTARY_KEY_PATH: ${{ steps.apple_signing.outputs.notary_key_path }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+          REQUIRE_MACOS_SIGNING: ${{ (github.event_name == 'push' || inputs.require_macos_signing) && '1' || '0' }}
+          REQUIRE_MACOS_NOTARIZATION: ${{ (github.event_name == 'push' || inputs.require_macos_signing) && '1' || '0' }}
         run: |
           chmod +x packaging/build_macos.sh
           ./packaging/build_macos.sh "${{ steps.meta.outputs.version }}"
+
+      - name: Clean up signing keychain and temporary secrets
+        if: always()
+        run: |
+          if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
+          rm -f "${CERT_PATH:-}" "${NOTARY_KEY_PATH:-}"
 
       - name: Generate SHA-256 checksum
         run: |
@@ -122,32 +214,76 @@ jobs:
 
   publish:
     needs: [build-installer, build-macos]
+    if: ${{ !failure() && !cancelled() && (needs.build-installer.result == 'success' || needs.build-macos.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            VER="${{ inputs.version }}"
+            VER="${VER#v}"
+            TAG="v${VER}"
+          fi
+          echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
+
       - name: Download built installers
         uses: actions/download-artifact@v8.0.2
         with:
           path: artifacts
           merge-multiple: true
 
-      - name: Combine SHA-256 checksums
+      - name: Merge SHA-256 checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.meta.outputs.tag_name }}
         run: |
-          cat artifacts/SHA256SUMS-*.txt > artifacts/SHA256SUMS.txt
-          rm -f artifacts/SHA256SUMS-*.txt
+          mkdir -p existing_sums
+          if gh release download "$TAG_NAME" --repo "${{ github.repository }}" -p "SHA256SUMS.txt" -D existing_sums 2>/dev/null; then
+            echo "Found existing SHA256SUMS.txt on release $TAG_NAME; merging new checksums..."
+          fi
 
-      - name: Create GitHub Release
+          python3 - <<'PY'
+          import glob, pathlib
+
+          entries = {}
+          existing = pathlib.Path("existing_sums/SHA256SUMS.txt")
+          if existing.is_file():
+              for line in existing.read_text(encoding="utf-8", errors="ignore").splitlines():
+                  parts = line.strip().split(None, 1)
+                  if len(parts) == 2:
+                      entries[parts[1].strip()] = parts[0].strip()
+
+          for path in sorted(glob.glob("artifacts/SHA256SUMS-*.txt")):
+              for line in pathlib.Path(path).read_text(encoding="utf-8", errors="ignore").splitlines():
+                  parts = line.strip().split(None, 1)
+                  if len(parts) == 2:
+                      entries[parts[1].strip()] = parts[0].strip()
+              pathlib.Path(path).unlink()
+
+          lines = [f"{digest}  {name}" for name, digest in sorted(entries.items())]
+          pathlib.Path("artifacts/SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("Final SHA256SUMS.txt:")
+          print("\n".join(lines))
+          PY
+
+      - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v3.0.5
         with:
+          tag_name: ${{ steps.meta.outputs.tag_name }}
           generate_release_notes: true
+          fail_on_unmatched_files: false
           body: |
             ### Downloads
             - **Windows — NVIDIA GPU (`*-CUDA.exe`)**: Recommended if you have an NVIDIA GeForce/RTX GPU. Bundles CUDA/cuDNN libraries for fast local GPU Whisper (`large-v3-turbo`).
             - **Windows — CPU-only (`*-CPU.exe`)**: Smaller download for Windows laptops/desktops without an NVIDIA GPU (defaults to `small` / `int8` on CPU).
-            - **macOS — Apple Silicon M1–M4 (`*-macOS-arm64.dmg`)**: Requires macOS 13 (Ventura) or newer. Uses Apple Silicon GPU via `mlx-whisper` and native **ScreenCaptureKit** system audio (no virtual audio driver required).
+            - **macOS — Apple Silicon M1–M4 (`*-macOS-arm64.dmg`)**: Signed and notarized with Apple Developer ID. Requires macOS 13 (Ventura) or newer. Uses Apple Silicon GPU via `mlx-whisper` and native **ScreenCaptureKit** system audio (no virtual audio driver required).
 
-            > **Unsigned App Notes:**
-            > - **Windows SmartScreen:** Click **More info → Run anyway**.
-            > - **macOS Gatekeeper:** After dragging `LocalTranscriber.app` to Applications, right-click → **Open** on first launch (or run `xattr -cr /Applications/LocalTranscriber.app`), then grant Microphone and Screen & System Audio Recording permissions when prompted.
+            > **Notes:**
+            > - **Windows SmartScreen:** Because the Windows installer is not commercially code-signed yet, click **More info → Run anyway** (you can verify the file hash against `SHA256SUMS.txt`).
+            > - **macOS Permissions:** Drag `LocalTranscriber.app` to **Applications** and open it normally, then grant **Microphone** and **Screen & System Audio Recording** permissions when prompted.
           files: |
             artifacts/*.exe
             artifacts/*.dmg
